@@ -1,0 +1,3 @@
+# Everything needed to run the full test suite locally
+-r services/data-processor/requirements.txt
+-r services/web/requirements.txt

@@ -75,8 +75,8 @@ mkdir -p ~/bin && cd ~ && curl -sLo tf.zip https://releases.hashicorp.com/terraf
 terraform -version
 
 # get the code and create everything
-git clone https://github.com/<YOUR_USERNAME>/fintel.git
-cd fintel/terraform
+git clone https://github.com/Chaitanya697/fintel-risk-intelligence.git
+cd fintel-risk-intelligence/terraform
 terraform init
 terraform apply          # type: yes   (~2 minutes)
 ```
@@ -108,7 +108,7 @@ sudo cat /var/lib/jenkins/secrets/initialAdminPassword
    (write the password down) -> Save and Finish.
 4. **New Item** -> name `fintel-pipeline` -> **Pipeline** -> OK.
 5. Pipeline section: Definition **Pipeline script from SCM** -> SCM **Git** -> Repository URL
-   `https://github.com/<YOUR_USERNAME>/fintel.git` -> Branch **`*/main`** -> Script Path **`Jenkinsfile`** -> **Save**.
+   `https://github.com/Chaitanya697/fintel-risk-intelligence.git` (or your fork) -> Branch **`*/main`** -> Script Path **`Jenkinsfile`** -> **Save**.
 
 ### Step 6: Build and deploy
 Click **Build Now** (the first time Jenkins may show "Build Now"; later builds show **Build with Parameters**).
@@ -153,12 +153,12 @@ aws s3 ls s3://$(grep S3_BUCKET /etc/fintel.env | cut -d= -f2) --recursive | hea
 ## 3. When the lab restarts
 Learner Lab stops the EC2 when the session ends. After **Start Lab**:
 1. EC2 -> start `fintel-server` if it is stopped. Jenkins and k3s start automatically, and so do the pods.
-2. The **public IP changes**: in CloudShell run `cd ~/fintel/terraform && terraform refresh && terraform output`, or read it in the EC2 console.
+2. The **public IP changes**: in CloudShell run `cd ~/fintel-risk-intelligence/terraform && terraform refresh && terraform output`, or read it in the EC2 console.
 3. Run one Jenkins build to refresh the ECR login and the Grafana link (optional if the pods are already Running).
 
 ## 4. Clean up
 ```bash
-cd ~/fintel/terraform && terraform destroy      # removes EC2, S3 bucket (and data), ECR repos, security group
+cd ~/fintel-risk-intelligence/terraform && terraform destroy      # removes EC2, S3 bucket (and data), ECR repos, security group
 ```
 
 ## 5. Troubleshooting
@@ -182,6 +182,13 @@ docker compose run --rm data-processor     # trains the model into ./data
 docker compose up -d --build               # app http://localhost:8000, Grafana http://localhost:3000
 ```
 
+### Tests
+```bash
+pip install -r requirements-dev.txt
+python -m pytest -q tests      # risk maths + web app (auth, CSRF, ownership, validation)
+```
+Jenkins runs the same suite inside the data-processor image, where the web tests are skipped.
+
 ## 7. Project structure
 ```
 fintel_common/           shared code: storage.py (S3 or local), finance.py (all risk maths)
@@ -191,7 +198,7 @@ services/web/            app.py (Flask, login, SQLite), templates/ (dashboard UI
 k8s/                     Kubernetes manifests (+ jobs/data-processor-job.yaml)
 monitoring/              Prometheus configs, Grafana datasource + dashboard
 terraform/               S3, ECR, security group, EC2 + bootstrap script
-tests/                   unit tests for the risk maths (run by Jenkins)
+tests/                   risk-maths tests (run by Jenkins) and web-app tests
 Jenkinsfile              CI/CD pipeline
 docker-compose.yml       local run
 ```

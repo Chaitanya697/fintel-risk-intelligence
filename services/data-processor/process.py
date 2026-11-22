@@ -15,6 +15,7 @@ import json
 import logging
 import sys
 import time
+import warnings
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -137,7 +138,9 @@ def build_samples(returns, traded, market, sectors_by_symbol, rng):
         picks = np.array(picks)
         w = rng.dirichlet(np.ones(len(picks)) * rng.uniform(0.5, 3.0))
         past = R[t - LOOKBACK:t][:, picks]
-        tv_all = np.nanmean(TV[t - LOOKBACK:t], axis=0)
+        with np.errstate(all="ignore"), warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)   # stocks not yet listed: all-NaN window
+            tv_all = np.nanmean(TV[t - LOOKBACK:t], axis=0)
         tv = tv_all[picks] / np.nanmedian(tv_all[eligible])  # liquidity relative to the market
         feats = portfolio_features(past, w, list(sym_sector[picks]), M[t - LOOKBACK:t], np.nan_to_num(tv))
         future = R[t:t + HORIZON][:, picks] @ w

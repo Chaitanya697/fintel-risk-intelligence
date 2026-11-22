@@ -44,7 +44,7 @@ SPECIMEN = {"name": "Sample Portfolio: Reliance, TCS, HDFC Bank, Infosys, ITC",
                          {"symbol": "ITC", "amount": 20000}]}
 
 
-# ---------------------------------------------------------------- database
+# Database
 def get_db():
     if "db" not in g:
         g.db = sqlite3.connect(DB_PATH)
@@ -83,7 +83,7 @@ def now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-# ---------------------------------------------------------------- engine client
+# Engine client
 _stock_cache = {"t": 0, "data": None}
 
 
@@ -112,7 +112,7 @@ def stock_universe():
     return _stock_cache["data"] or []
 
 
-# ---------------------------------------------------------------- security helpers
+# Security helpers
 def csrf_token():
     if "csrf" not in session:
         session["csrf"] = secrets.token_hex(16)
@@ -169,7 +169,7 @@ def own_case(case_id):
     return row
 
 
-# ---------------------------------------------------------------- template helpers
+# Template helpers
 @app.template_filter("inr")
 def inr(value, decimals=0):
     """Indian digit grouping: 200000 -> 2,00,000."""
@@ -206,7 +206,7 @@ def datefmt(value):
         return value
 
 
-# ---------------------------------------------------------------- auth
+# Auth
 USERNAME_RE = re.compile(r"^[A-Za-z0-9_.-]{3,30}$")
 
 
@@ -261,7 +261,7 @@ def logout():
     return redirect(url_for("login"))
 
 
-# ---------------------------------------------------------------- pages
+# Pages
 @app.get("/")
 def home():
     return redirect(url_for("docket") if current_user() else url_for("login"))
@@ -377,7 +377,7 @@ def records():
                            engine_url=ENGINE_URL)
 
 
-# ---------------------------------------------------------------- JSON API
+# JSON API
 @app.get("/api/stocks")
 @login_required
 def api_stocks():
@@ -412,7 +412,7 @@ def api_stress(case_id):
     return jsonify(res), code
 
 
-# ---------------------------------------------------------------- ops
+# Ops
 @app.get("/health")
 def health():
     code, body = engine("GET", "/health", timeout=3)

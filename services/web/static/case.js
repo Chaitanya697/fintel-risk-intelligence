@@ -15,7 +15,7 @@
   }
   function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 
-  // ---------- tabs ----------
+  // Tabs
   var tabs = document.querySelectorAll('.tab');
   tabs.forEach(function (t) {
     t.addEventListener('click', function () {
@@ -33,7 +33,7 @@
     document.querySelectorAll('.bar-fill').forEach(function (b) { b.style.width = b.dataset.w + '%'; });
   }
 
-  // ---------- Exhibit A: growth chart ----------
+  // Portfolio overview: growth chart
   (function drawGrowth() {
     var svg = document.getElementById('growthChart'); if (!svg) return;
     var W = svg.clientWidth || 900, H = 280, pad = { l: 70, r: 14, t: 12, b: 28 };
@@ -64,7 +64,7 @@
     path(g.portfolio, '#C9A45C', 2.2);
   })();
 
-  // ---------- Exhibit D: correlation heatmap ----------
+  // Risk metrics: correlation heatmap
   (function heat() {
     var t = document.getElementById('heat'); if (!t) return;
     var c = R.correlation, h = '<tr><th></th>' + c.symbols.map(function (s) { return '<th>' + esc(s) + '</th>'; }).join('') + '</tr>';
@@ -79,7 +79,7 @@
     t.innerHTML = h;
   })();
 
-  // ---------- IV: hearings ----------
+  // Stress test
   function detailTable(res) {
     if (!res.by_stock) return '';
     return '<table class="ledger" style="margin-top:14px"><tr><th>Stock</th><th>Sector</th><th class="r">Assumed move</th><th class="r">Loss</th></tr>' +
@@ -124,7 +124,7 @@
       }).catch(function () { out.innerHTML = '<div class="flash error" style="margin-top:14px">Could not reach the server. Try again.</div>'; });
   });
 
-  // ---------- VI: model evidence ----------
+  // Machine learning: model details
   (function evidence() {
     var t = document.getElementById('evidenceTable'); if (!t) return;
     var pctF = { volatility: 1, avg_return: 1, max_drawdown: 1, sector_concentration: 1, market_volatility: 1, var_95: 1 };

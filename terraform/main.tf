@@ -13,7 +13,7 @@ locals {
   tags     = { Project = "fintel" }
 }
 
-# ---------------- S3: raw dataset, processed data, trained models ----------------
+# S3: raw dataset, processed data, trained models
 resource "aws_s3_bucket" "data" {
   bucket        = local.bucket
   force_destroy = true
@@ -40,7 +40,7 @@ resource "aws_s3_object" "folders" {
   content  = ""
 }
 
-# ---------------- ECR: one repository per service ----------------
+# ECR: one repository per service
 resource "aws_ecr_repository" "repo" {
   for_each             = toset(local.repos)
   name                 = each.value
@@ -63,7 +63,7 @@ resource "aws_ecr_lifecycle_policy" "keep_recent" {
   })
 }
 
-# ---------------- Networking: firewall for the EC2 host ----------------
+# Networking: firewall for the EC2 host
 resource "aws_security_group" "fintel" {
   name        = "fintel-sg-${random_id.suffix.hex}"
   description = "Fintel: SSH, Jenkins, web app, Grafana, Prometheus"
@@ -94,7 +94,7 @@ resource "aws_security_group" "fintel" {
   }
 }
 
-# ---------------- EC2: Jenkins + k3s Kubernetes ----------------
+# EC2: Jenkins + k3s Kubernetes
 data "aws_ami" "al2023" {
   most_recent = true
   owners      = ["amazon"]

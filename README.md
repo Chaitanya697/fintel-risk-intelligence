@@ -204,3 +204,14 @@ docker-compose.yml       local run
 ```
 
 *Educational project. Not investment advice. Data ends 30 April 2021.*
+
+
+## 8. Contributing
+
+1. Fork the repo and create a branch: `git checkout -b feature/my-change`
+2. Install dev dependencies: `pip install -r requirements-dev.txt`
+3. Make your change and add tests in `tests/`
+4. Run `python -m pytest -q tests`: all tests must pass
+5. Push your branch and open a pull request against `main`
+
+Never commit the dataset, `.env` files, Terraform state or any credentials.
